@@ -1,11 +1,40 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import Layout from '../layouts/Layout.astro'
+import SectionRenderer from '../components/sections/SectionRenderer.astro'
+import { getHomepage, getSiteSettings } from '../lib/fetchers'
+import { urlFor } from '../lib/sanity'
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const [page, settings] = await Promise.all([
+  getHomepage(),
+  getSiteSettings(),
+])
+
+const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://example.com'
+
+const title = page?.seo?.metaTitle || page?.title || settings?.siteName
+const description = page?.seo?.metaDescription || settings?.siteDescription
+const ogImage = page?.seo?.ogImage?.asset
+  ? urlFor(page.seo.ogImage.asset)
+  : settings?.ogImage?.asset
+  ? urlFor(settings.ogImage.asset)
+  : undefined
 ---
 
-<Layout>
-	<Welcome />
+<Layout title={title} description={description} ogImage={ogImage} canonical={siteUrl}>
+  {page ? (
+    <SectionRenderer
+      sections={page.sections}
+      contactInfo={settings?.contactInfo}
+    />
+  ) : (
+    <div class="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
+      <h1 class="text-4xl font-bold text-gray-900">Welcome to {settings?.siteName || 'Your Website'}</h1>
+      <p class="mt-4 text-lg text-gray-600">
+        Set up your homepage in the <a href="/studio" class="text-primary-600 underline hover:text-primary-700">CMS Studio</a>
+      </p>
+      <p class="mt-2 text-sm text-gray-500">
+        Create a new Page and mark it as "Homepage"
+      </p>
+    </div>
+  )}
 </Layout>

@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro'
+---
+
+<Layout title="404 - Page Not Found" description="The page you are looking for could not be found." noIndex={true}>
+  <div class="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
+    <h1 class="text-9xl font-bold text-gray-200">404</h1>
+    <h2 class="mt-4 text-2xl font-semibold text-gray-900">Page Not Found</h2>
+    <p class="mt-2 text-gray-600">
+      Sorry, we couldn't find the page you're looking for.
+    </p>
+    <a
+      href="/"
+      class="mt-8 inline-flex items-center rounded-lg bg-primary-600 px-6 py-3 font-medium text-white transition-colors hover:bg-primary-700"
+    >
+      Go back home
+    </a>
+  </div>
+</Layout>

@@ -1,0 +1,89 @@
+---
+import type { HeroSection } from '../../types/sanity'
+import { urlFor } from '../../lib/sanity'
+import { cn } from '../../lib/utils'
+import Button from '../ui/Button.astro'
+
+interface Props {
+  section: HeroSection
+}
+
+const { section } = Astro.props
+const {
+  heading,
+  subheading,
+  backgroundImage,
+  backgroundOverlay,
+  primaryCta,
+  secondaryCta,
+  alignment = 'center',
+} = section
+
+const backgroundImageUrl = backgroundImage?.asset
+  ? urlFor(backgroundImage.asset)
+  : undefined
+
+const alignmentClasses: Record<string, string> = {
+  left: 'items-start text-left',
+  center: 'items-center text-center',
+  right: 'items-end text-right',
+}
+---
+
+<section class="relative min-h-[60vh] flex items-center justify-center overflow-hidden bg-gray-900">
+  {backgroundImageUrl && (
+    <img
+      src={backgroundImageUrl}
+      alt=""
+      class="absolute inset-0 h-full w-full object-cover"
+      loading="eager"
+    />
+  )}
+
+  {backgroundOverlay && (
+    <div class="absolute inset-0 bg-black/50" />
+  )}
+
+  <div class="container relative z-10 mx-auto px-4 py-24">
+    <div class={cn(
+      'flex flex-col gap-6 max-w-3xl',
+      alignmentClasses[alignment],
+      alignment === 'center' && 'mx-auto',
+      alignment === 'right' && 'ml-auto',
+    )}>
+      <h1 class="text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl">
+        {heading}
+      </h1>
+
+      {subheading && (
+        <p class="text-lg text-gray-200 sm:text-xl max-w-2xl">
+          {subheading}
+        </p>
+      )}
+
+      {(primaryCta?.text || secondaryCta?.text) && (
+        <div class={cn(
+          'flex flex-wrap gap-4 mt-4',
+          alignment === 'center' && 'justify-center',
+          alignment === 'right' && 'justify-end',
+        )}>
+          {primaryCta?.text && (
+            <Button link={primaryCta.link} variant="primary" size="lg">
+              {primaryCta.text}
+            </Button>
+          )}
+          {secondaryCta?.text && (
+            <Button
+              link={secondaryCta.link}
+              variant="outline"
+              size="lg"
+              class="text-white border-white hover:bg-white/10"
+            >
+              {secondaryCta.text}
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+  </div>
+</section>

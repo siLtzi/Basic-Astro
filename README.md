@@ -1,46 +1,105 @@
-# Astro Starter Kit: Basics
+# Basic Astro
 
-```sh
-pnpm create astro@latest -- --template basics
+Astro website template with Sanity CMS. Designed for spinning up client sites quickly.
+
+## Features
+
+- **Astro 6** with static site generation
+- **Sanity CMS** for all content management
+- **Tailwind CSS v4** for styling
+- **React islands** for interactive bits (mobile nav, cookie banner, contact form, FAQ accordion)
+- **TypeScript** throughout
+- Full SEO support (meta tags, Open Graph, Twitter Cards, sitemap, robots.txt)
+- Cookie consent banner with localStorage
+- Privacy policy page template
+- EU compliance extras (VAT number, Chamber of Commerce)
+
+### Section types
+
+Pages are built from modular sections, all managed in Sanity:
+
+- Hero
+- Text / Rich Text
+- Features
+- Call-to-Action
+- Contact (with form)
+- FAQ (accordion)
+
+## Getting started
+
+```bash
+pnpm install
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Create a Sanity project at [sanity.io/manage](https://www.sanity.io/manage), then copy `.env.example` to `.env` and fill in your credentials:
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+```env
+PUBLIC_SANITY_PROJECT_ID=your-project-id
+PUBLIC_SANITY_DATASET=production
+PUBLIC_SANITY_API_VERSION=2024-01-01
+PUBLIC_SITE_URL=http://localhost:4321
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+Then start the dev server:
 
-## 🧞 Commands
+```bash
+pnpm dev
+```
 
-All commands are run from the root of the project, from a terminal:
+## Project structure
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
+```
+public/                    Static assets
+sanity/
+  schemaTypes/
+    documents/             Page, settings, navigation schemas
+    sections/              Section block schemas
+  structure.ts             Studio sidebar config
+src/
+  components/
+    layout/                Header, Footer, MobileNav
+    sections/              Page section components
+    ui/                    Button, CookieNotice, SocialIcon
+  layouts/Layout.astro     Root layout with SEO head
+  lib/
+    fetchers.ts            Sanity GROQ queries
+    sanity.ts              Sanity client setup
+    utils.ts               cn() helper
+  pages/
+    index.astro            Homepage
+    [slug].astro           Dynamic CMS pages
+    privacy-policy.astro   Privacy policy
+    404.astro              Not found
+    robots.txt.ts          Robots.txt endpoint
+  styles/globals.css       Global styles + CSS variables
+  types/sanity.ts          TypeScript types
+```
 
-## 👀 Want to learn more?
+## Customization
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Colors live in `src/styles/globals.css` as CSS custom properties. Change the `--primary-*` and `--gray-*` scales to match your brand.
+
+To add a new section type:
+
+1. Add the schema in `sanity/schemaTypes/sections/`
+2. Register it in `sanity/schemaTypes/index.ts`
+3. Add it to the page sections array in `sanity/schemaTypes/documents/page.ts`
+4. Create the component in `src/components/sections/`
+5. Add a case in `SectionRenderer.astro`
+
+## Deployment
+
+Push to GitHub, import into Vercel or Netlify, set the env vars, done.
+
+## Commands
+
+| Command          | Action                                     |
+| :--------------- | :----------------------------------------- |
+| `pnpm install`   | Install dependencies                       |
+| `pnpm dev`       | Dev server at `localhost:4321`             |
+| `pnpm build`     | Production build to `./dist/`              |
+| `pnpm preview`   | Preview the build locally                  |
+
+## License
+
+MIT

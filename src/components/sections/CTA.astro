@@ -1,0 +1,103 @@
+---
+import type { CTASection } from '../../types/sanity'
+import { urlFor } from '../../lib/sanity'
+import { cn } from '../../lib/utils'
+import Button from '../ui/Button.astro'
+
+interface Props {
+  section: CTASection
+}
+
+const { section } = Astro.props
+const {
+  heading,
+  text,
+  primaryButton,
+  secondaryButton,
+  backgroundImage,
+  backgroundColor = 'primary',
+} = section
+
+const backgroundImageUrl = backgroundImage?.asset
+  ? urlFor(backgroundImage.asset)
+  : undefined
+
+const bgClasses: Record<string, string> = {
+  primary: 'bg-primary-600',
+  dark: 'bg-gray-900',
+  light: 'bg-gray-100',
+}
+
+const textColorClasses: Record<string, string> = {
+  primary: 'text-white',
+  dark: 'text-white',
+  light: 'text-gray-900',
+}
+
+const subtextColorClasses: Record<string, string> = {
+  primary: 'text-primary-100',
+  dark: 'text-gray-300',
+  light: 'text-gray-600',
+}
+---
+
+<section class={cn('relative py-16 md:py-24 overflow-hidden', bgClasses[backgroundColor])}>
+  {backgroundImageUrl && (
+    <>
+      <img
+        src={backgroundImageUrl}
+        alt=""
+        class="absolute inset-0 h-full w-full object-cover"
+        loading="lazy"
+      />
+      <div class="absolute inset-0 bg-black/60" />
+    </>
+  )}
+
+  <div class="container relative z-10 mx-auto px-4 text-center">
+    <div class="max-w-3xl mx-auto">
+      <h2 class={cn(
+        'text-3xl font-bold md:text-4xl',
+        backgroundImageUrl ? 'text-white' : textColorClasses[backgroundColor]
+      )}>
+        {heading}
+      </h2>
+
+      {text && (
+        <p class={cn(
+          'mt-4 text-lg',
+          backgroundImageUrl ? 'text-gray-200' : subtextColorClasses[backgroundColor]
+        )}>
+          {text}
+        </p>
+      )}
+
+      {(primaryButton?.text || secondaryButton?.text) && (
+        <div class="mt-8 flex flex-wrap justify-center gap-4">
+          {primaryButton?.text && (
+            <Button
+              link={primaryButton.link}
+              variant={backgroundColor === 'light' ? 'primary' : 'secondary'}
+              size="lg"
+            >
+              {primaryButton.text}
+            </Button>
+          )}
+          {secondaryButton?.text && (
+            <Button
+              link={secondaryButton.link}
+              variant="outline"
+              size="lg"
+              class={cn(
+                (backgroundImageUrl || backgroundColor !== 'light') &&
+                'text-white border-white hover:bg-white/10'
+              )}
+            >
+              {secondaryButton.text}
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+  </div>
+</section>

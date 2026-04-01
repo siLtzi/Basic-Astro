@@ -1,0 +1,35 @@
+---
+import type { Section, ContactInfo } from '../../types/sanity'
+import Hero from './Hero.astro'
+import Text from './Text.astro'
+import Features from './Features.astro'
+import CTA from './CTA.astro'
+import { ContactSection } from './Contact'
+import { FAQSection } from './FAQ'
+
+interface Props {
+  sections?: Section[]
+  contactInfo?: ContactInfo
+}
+
+const { sections, contactInfo } = Astro.props
+---
+
+{sections && sections.length > 0 && sections.map((section) => {
+  switch (section._type) {
+    case 'heroSection':
+      return <Hero section={section} />
+    case 'textSection':
+      return <Text section={section} />
+    case 'featuresSection':
+      return <Features section={section} />
+    case 'ctaSection':
+      return <CTA section={section} />
+    case 'contactSection':
+      return <ContactSection client:visible section={section} contactInfo={contactInfo} />
+    case 'faqSection':
+      return <FAQSection client:visible section={section} />
+    default:
+      return null
+  }
+})}

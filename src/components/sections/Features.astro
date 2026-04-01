@@ -1,0 +1,110 @@
+---
+import type { FeaturesSection, Feature } from '../../types/sanity'
+import { urlFor } from '../../lib/sanity'
+import { cn } from '../../lib/utils'
+
+interface Props {
+  section: FeaturesSection
+}
+
+function getFeatureHref(link?: Feature['link']): string | null {
+  if (!link) return null
+  if (link.linkType === 'external' && link.externalUrl) {
+    return link.externalUrl
+  }
+  if (link.internalLink?.isHomepage) {
+    return '/'
+  }
+  if (link.internalLink?.slug?.current) {
+    return `/${link.internalLink.slug.current}`
+  }
+  return null
+}
+
+const { section } = Astro.props
+const {
+  heading,
+  subheading,
+  features,
+  columns = 3,
+  backgroundColor = 'white',
+} = section
+
+const bgClasses: Record<string, string> = {
+  white: 'bg-white',
+  gray: 'bg-gray-50',
+  primary: 'bg-primary-50',
+}
+
+const gridClasses: Record<number, string> = {
+  2: 'md:grid-cols-2',
+  3: 'md:grid-cols-2 lg:grid-cols-3',
+  4: 'md:grid-cols-2 lg:grid-cols-4',
+}
+---
+
+<section class={cn('py-16 md:py-24', bgClasses[backgroundColor])}>
+  <div class="container mx-auto px-4">
+    {(heading || subheading) && (
+      <div class="mb-12 text-center max-w-3xl mx-auto">
+        {heading && (
+          <h2 class="text-3xl font-bold text-gray-900 md:text-4xl">
+            {heading}
+          </h2>
+        )}
+        {subheading && (
+          <p class="mt-4 text-lg text-gray-600">
+            {subheading}
+          </p>
+        )}
+      </div>
+    )}
+
+    {features && features.length > 0 && (
+      <div class={cn('grid gap-6', gridClasses[columns])}>
+        {features.map((feature) => {
+          const href = getFeatureHref(feature.link)
+          const imageUrl = feature.image?.asset ? urlFor(feature.image.asset) : undefined
+          const isExternal = feature.link?.linkType === 'external' || feature.link?.openInNewTab
+
+          const card = (
+            <div class="group rounded-xl border border-gray-200 bg-white p-6 transition-all hover:border-primary-300 hover:shadow-lg">
+              {imageUrl && (
+                <div class="mb-4 overflow-hidden rounded-lg">
+                  <img
+                    src={imageUrl}
+                    alt={feature.title}
+                    width="400"
+                    height="300"
+                    class="h-48 w-full object-cover transition-transform group-hover:scale-105"
+                    loading="lazy"
+                  />
+                </div>
+              )}
+              <h3 class="mb-2 text-lg font-semibold text-gray-900">{feature.title}</h3>
+              {feature.description && (
+                <p class="text-gray-600">{feature.description}</p>
+              )}
+              {href && (
+                <span class="mt-4 inline-flex items-center text-sm font-medium text-primary-600 group-hover:text-primary-700">
+                  Learn more
+                  <svg class="ml-1 h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </span>
+              )}
+            </div>
+          )
+
+          return href ? (
+            isExternal ? (
+              <a href={href} target="_blank" rel="noopener noreferrer">{card}</a>
+            ) : (
+              <a href={href}>{card}</a>
+            )
+          ) : card
+        })}
+      </div>
+    )}
+  </div>
+</section>

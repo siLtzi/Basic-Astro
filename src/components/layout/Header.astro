@@ -1,0 +1,62 @@
+---
+import { getSiteSettings, getNavigation } from '../../lib/fetchers'
+import { urlFor } from '../../lib/sanity'
+import { MobileNav } from './MobileNav'
+import type { NavItem } from '../../types/sanity'
+
+function getHref(item: NavItem): string {
+  if (item.linkType === 'external' && item.externalUrl) {
+    return item.externalUrl
+  }
+  if (item.internalLink?.isHomepage) {
+    return '/'
+  }
+  if (item.internalLink?.slug?.current) {
+    return `/${item.internalLink.slug.current}`
+  }
+  return '/'
+}
+
+const [settings, navigation] = await Promise.all([
+  getSiteSettings(),
+  getNavigation('header'),
+])
+---
+
+<header class="sticky top-0 z-50 w-full border-b border-gray-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
+  <div class="container mx-auto flex h-16 items-center justify-between px-4">
+    <!-- Logo -->
+    <a href="/" class="flex items-center gap-2">
+      {settings?.logo?.asset ? (
+        <img
+          src={urlFor(settings.logo.asset)}
+          alt={settings.logo.alt || settings.siteName || 'Logo'}
+          width="150"
+          height="40"
+          class="h-8 w-auto"
+        />
+      ) : (
+        <span class="text-xl font-bold text-gray-900">
+          {settings?.siteName || 'Your Brand'}
+        </span>
+      )}
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav class="hidden md:flex items-center gap-6">
+      {navigation?.items?.map((item) => (
+        <a
+          href={getHref(item)}
+          target={item.openInNewTab ? '_blank' : undefined}
+          rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
+          class="text-sm font-medium text-gray-600 transition-colors hover:text-gray-900"
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <!-- Mobile Navigation -->
+    <MobileNav client:load items={navigation?.items || []} />
+  </div>
+</header>

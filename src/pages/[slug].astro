@@ -1,0 +1,42 @@
+---
+import Layout from '../layouts/Layout.astro'
+import SectionRenderer from '../components/sections/SectionRenderer.astro'
+import { getPageBySlug, getAllPageSlugs, getSiteSettings } from '../lib/fetchers'
+import { urlFor } from '../lib/sanity'
+
+export async function getStaticPaths() {
+  const slugs = await getAllPageSlugs()
+  return slugs.map((item) => ({
+    params: { slug: item.slug },
+  }))
+}
+
+const { slug } = Astro.params
+const [page, settings] = await Promise.all([
+  getPageBySlug(slug!),
+  getSiteSettings(),
+])
+
+if (!page || page.isHomepage) {
+  return Astro.redirect('/404')
+}
+
+const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://example.com'
+const pageUrl = `${siteUrl}/${slug}`
+
+const title = page.seo?.metaTitle || page.title
+const description = page.seo?.metaDescription || settings?.siteDescription
+const ogImage = page.seo?.ogImage?.asset
+  ? urlFor(page.seo.ogImage.asset)
+  : settings?.ogImage?.asset
+  ? urlFor(settings.ogImage.asset)
+  : undefined
+const noIndex = page.seo?.noIndex
+---
+
+<Layout title={title} description={description} ogImage={ogImage} noIndex={noIndex} canonical={pageUrl}>
+  <SectionRenderer
+    sections={page.sections}
+    contactInfo={settings?.contactInfo}
+  />
+</Layout>
